@@ -91,9 +91,10 @@ def main(argv: list[str] | None = None) -> int:
         result = train(
             gold, TrainConfig(test_days=args.test_days, max_iter=args.max_iter, max_depth=args.max_depth), quality
         )
-        print(
-            json.dumps({k: result[k] for k in ("model", "model_version", "promoted", "champion_mape_before")}, indent=2)
-        )
+        short = {k: result[k] for k in ("model", "model_version", "promoted", "champion_mape_before")}
+        if args.summary:
+            save_summary(short, args.summary)
+        print(json.dumps(short, indent=2))
         return 0
     preds = score_latest(spark, gold, args.lake / "forecasts")
     print(f"{preds.count()} hourly forecasts written to {args.lake / 'forecasts'}")

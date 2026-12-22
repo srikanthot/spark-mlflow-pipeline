@@ -31,8 +31,27 @@ def test_cli_train_and_score(built, mlflow_uri, capsys):
 
     paths, _, _ = built
     lake = str(paths.lake)
-    assert main(["train", "--lake", lake, "--test-days", "3", "--max-iter", "10", "--max-depth", "3"]) == 0
+    summary = paths.lake / "challenger.json"
+    assert (
+        main(
+            [
+                "train",
+                "--lake",
+                lake,
+                "--test-days",
+                "3",
+                "--max-iter",
+                "10",
+                "--max-depth",
+                "3",
+                "--summary",
+                str(summary),
+            ]
+        )
+        == 0
+    )
     assert json.loads(capsys.readouterr().out)["promoted"] is True
+    assert json.loads(summary.read_text())["promoted"] is True
     assert main(["score", "--lake", lake]) == 0
     assert "hourly forecasts" in capsys.readouterr().out
 
