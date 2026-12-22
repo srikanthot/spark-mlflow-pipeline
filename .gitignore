@@ -1,0 +1,14 @@
+data/
+lake/
+mlflow.db
+mlartifacts/
+mlruns/
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage

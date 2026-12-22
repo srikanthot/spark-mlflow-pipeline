@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest --cov --cov-report=term --cov-fail-under=90
+
+  pipeline:
+    name: end-to-end run with champion/challenger
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e .
+      - name: Generate 75 days of meter drops
+        run: python -m meterflow generate --data data
+      - name: Bronze, silver, gold, train, register, score
+        run: python -m meterflow run --data data --lake lake --summary run/last_run.json
+      - name: A weaker challenger must not replace the champion
+        run: python -m meterflow train --lake lake --max-depth 2 --max-iter 5 --summary run/challenger.json
+      - name: Check results
+        run: |
+          python - <<'PY'
+          import json
+          run = json.load(open("run/last_run.json"))
+          m = run["model"]["mape"]
+          base = min(run["baseline_same_hour_yesterday"]["mape"], run["baseline_same_hour_last_week"]["mape"])
+          print(f"model MAPE {m}, best baseline {base}")
+          assert m < base, "model no longer beats the naive baselines"
+          assert run["quality"]["kept_share"] > 0.98, "data quality dropped"
+          assert json.load(open("run/challenger.json"))["promoted"] is False
+          PY
+      - name: Summary
+        run: |
+          {
+            echo "## Pipeline run"
+            echo '```json'
+            python -c "import json; r=json.load(open('run/last_run.json')); print(json.dumps({k: r[k] for k in ('quality','timings','model','baseline_same_hour_yesterday','baseline_same_hour_last_week')}, indent=2))"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pipeline-run
+          path: |
+            run/
+            mlflow.db
+            lake/quality.json

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meterflow"
+version = "1.0.0"
+description = "Smart-meter pipeline on Spark (bronze/silver/gold, data-quality quarantine) with an MLflow-tracked load forecast"
+requires-python = ">=3.11"
+dependencies = [
+  "pyspark>=4.0,<5",
+  "mlflow>=3.0,<4",
+  "pandas>=2.2,<3",
+  "pyarrow>=15",
+  "numpy>=1.26",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.36"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["meterflow*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.coverage.run]
+source = ["meterflow"]

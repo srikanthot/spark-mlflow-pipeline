@@ -1,0 +1,91 @@
+{
+  "quality": {
+    "bronze_rows": 3503293,
+    "duplicates_removed": 40393,
+    "silver_rows": 3436981,
+    "quarantined": 25919,
+    "quarantine_reasons": {
+      "missing reading": 13766,
+      "meter not in register": 6900,
+      "negative reading": 3481,
+      "implausible spike": 1772
+    },
+    "kept_share": 0.9925,
+    "gold_rows": 13056
+  },
+  "timings": {
+    "bronze_s": 25.1,
+    "silver_s": 30.9,
+    "gold_s": 6.7
+  },
+  "model": {
+    "mae": 3.5363,
+    "rmse": 5.3992,
+    "mape": 3.7129
+  },
+  "baseline_same_hour_last_week": {
+    "mae": 9.7913,
+    "rmse": 14.7884,
+    "mape": 9.8846
+  },
+  "baseline_same_hour_yesterday": {
+    "mae": 5.8903,
+    "rmse": 8.3992,
+    "mape": 6.312
+  },
+  "run_id": "cc0e03dd10dd46a18652db6fc72d4b30",
+  "model_version": 1,
+  "promoted": true,
+  "champion_mape_before": null,
+  "test_from": "2026-07-01",
+  "errors_by_feeder": [
+    {
+      "feeder_id": "F00",
+      "mae": 3.734,
+      "rmse": 5.619,
+      "mape": 3.782
+    },
+    {
+      "feeder_id": "F01",
+      "mae": 3.777,
+      "rmse": 5.811,
+      "mape": 3.876
+    },
+    {
+      "feeder_id": "F02",
+      "mae": 3.784,
+      "rmse": 5.781,
+      "mape": 3.989
+    },
+    {
+      "feeder_id": "F03",
+      "mae": 3.639,
+      "rmse": 5.453,
+      "mape": 3.693
+    },
+    {
+      "feeder_id": "F04",
+      "mae": 3.278,
+      "rmse": 4.924,
+      "mape": 3.256
+    },
+    {
+      "feeder_id": "F05",
+      "mae": 3.126,
+      "rmse": 4.853,
+      "mape": 3.422
+    },
+    {
+      "feeder_id": "F06",
+      "mae": 3.402,
+      "rmse": 5.267,
+      "mape": 3.805
+    },
+    {
+      "feeder_id": "F07",
+      "mae": 3.55,
+      "rmse": 5.402,
+      "mape": 3.881
+    }
+  ]
+}
